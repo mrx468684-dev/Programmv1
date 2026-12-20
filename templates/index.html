@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wohnraum · Matching-Dashboard</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">W</div><div><b>wohnraum</b><small>VERGABE · MATCHING</small></div></div>
+  <div class="top-actions"><span class="status-dot"></span><span>Lokaler Demo-Modus</span></div>
+</header>
+<main class="shell">
+  <section class="intro">
+    <div><p class="eyebrow">ALLOCATION WORKSPACE</p><h1>Wohnungsvergabe,<br><em>klar und nachvollziehbar.</em></h1>
+    <p class="sub">Verwalte Bewerbungen und Wohnungen, prüfe Muss-Kriterien und berechne ein stabiles Matching.</p></div>
+    <div class="intro-card"><span class="mini-label">MATCHING-VERFAHREN</span><strong>Gale–Shapley</strong><small>Stabile Zuordnung bei den hinterlegten Präferenzen</small></div>
+  </section>
+
+  <section class="stats" id="stats">
+    <div class="stat"><span>Bewerber</span><b id="statApplicants">0</b><small>im Datensatz</small></div>
+    <div class="stat"><span>Wohnungen</span><b id="statHomes">0</b><small>im Datensatz</small></div>
+    <div class="stat"><span>Vermittelt</span><b id="statMatched">–</b><small>nach Berechnung</small></div>
+    <div class="stat"><span>Kompatible Paare</span><b id="statPairs">–</b><small>vor dem Matching</small></div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="overview">Übersicht</button>
+    <button class="tab" data-tab="applicants">Bewerber</button>
+    <button class="tab" data-tab="homes">Wohnungen</button>
+    <button class="tab" data-tab="results">Matching-Ergebnis</button>
+  </nav>
+
+  <section class="panel active" id="overview">
+    <div class="section-head"><div><p class="eyebrow">CONTROL CENTER</p><h2>Dein Vergabe-Dashboard</h2></div><button class="btn primary" id="runBtn">Matching berechnen <span>↗</span></button></div>
+    <div class="overview-grid">
+      <article class="card callout"><div class="card-icon">✳</div><h3>Starte mit Beispieldaten</h3><p>Erzeuge 1.000 Beispielbewerber und 1.000 Beispielwohnungen. Die Daten sind synthetisch und dienen nur zum Testen.</p><button class="btn dark" id="generateBtn">＋ 1.000 + 1.000 generieren</button><small id="generateStatus">Bestehende Daten werden dabei ersetzt.</small></article>
+      <article class="card"><p class="eyebrow">SCHNELLSTART</p><h3>Eigene Daten hinzufügen</h3><p>Lege einzelne Datensätze an oder bearbeite sie in den jeweiligen Bereichen.</p><div class="quick-actions"><button class="btn outline" data-goto="applicants">＋ Bewerber anlegen</button><button class="btn outline" data-goto="homes">＋ Wohnung anlegen</button></div></article>
+    </div>
+    <div class="card method"><div><p class="eyebrow">SO FUNKTIONIERT ES</p><h3>Erst Eignung prüfen, dann zuordnen.</h3><p>Muss-Kriterien wie maximale Miete, Mindestzimmerzahl und notwendige Barrierefreiheit schließen ungeeignete Kombinationen aus. Gale–Shapley arbeitet danach nur mit den verbleibenden Paaren.</p></div><div class="method-steps"><div><b>01</b><span>Datensätze erfassen</span></div><div><b>02</b><span>Muss-Kriterien prüfen</span></div><div><b>03</b><span>Präferenzen sortieren</span></div><div><b>04</b><span>Stabiles Matching berechnen</span></div></div></div>
+  </section>
+
+  <section class="panel" id="applicants">
+    <div class="section-head"><div><p class="eyebrow">PEOPLE</p><h2>Bewerber verwalten</h2><p class="section-sub">Nur erforderliche, sachbezogene Angaben erfassen.</p></div><button class="btn primary" id="addApplicantBtn">＋ Bewerber hinzufügen</button></div>
+    <form class="editor card" id="applicantForm">
+      <input type="hidden" id="aEditId">
+      <div class="form-title"><b>Neuer Bewerber</b><span>Alle mit * markierten Felder sind erforderlich.</span></div>
+      <div class="form-grid">
+        <label>Name *<input id="aName" required placeholder="z. B. Alex M."></label>
+        <label>Maximale Warmmiete (€) *<input id="aRent" required type="number" min="1" placeholder="950"></label>
+        <label>Mindestanzahl Zimmer *<input id="aRooms" required type="number" min="1" max="20" value="2"></label>
+        <label>Finanzielle Tragfähigkeit · 1–10<input id="aAfford" type="number" min="1" max="10" value="7"></label>
+        <label>Vollständigkeit Unterlagen · 1–10<input id="aDocs" type="number" min="1" max="10" value="8"></label>
+        <label>Anforderungsprofil vollständig · 1–10<input id="aClarity" type="number" min="1" max="10" value="8"></label>
+      </div>
+      <div class="checks"><label><input id="aAccessible" type="checkbox"> Barrierefreie Wohnung erforderlich</label><label><input id="aElevator" type="checkbox"> Aufzug erforderlich</label><label><input id="aStepFree" type="checkbox"> Stufenloser Zugang erforderlich</label></div>
+      <button class="btn dark" id="aSubmit" type="submit">Bewerber speichern</button>
+    </form>
+    <div class="list-head"><b>Alle Bewerber</b><span id="applicantCount">0 Einträge</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Name</th><th>Max. Miete</th><th>Zimmer</th><th>Barrierefrei</th><th>Aufzug</th><th>Fit-Score*</th><th></th></tr></thead><tbody id="applicantRows"></tbody></table></div>
+  </section>
+
+  <section class="panel" id="homes">
+    <div class="section-head"><div><p class="eyebrow">PROPERTY INVENTORY</p><h2>Wohnungen verwalten</h2><p class="section-sub">Ausstattung und objektive Merkmale der Wohnung erfassen.</p></div><button class="btn primary" id="addHomeBtn">＋ Wohnung hinzufügen</button></div>
+    <form class="editor card" id="homeForm">
+      <input type="hidden" id="hEditId">
+      <div class="form-title"><b>Neue Wohnung</b><span>Wohnungsdaten</span></div>
+      <div class="form-grid">
+        <label>Bezeichnung / Adresse *<input id="hName" required placeholder="z. B. Wohnung 12 · Musterstraße"></label>
+        <label>Warmmiete (€) *<input id="hRent" required type="number" min="1" placeholder="850"></label>
+        <label>Zimmer *<input id="hRooms" required type="number" min="1" max="20" value="2"></label>
+        <label>Wohnfläche (m²)<input id="hArea" type="number" min="1" placeholder="65"></label>
+      </div>
+      <div class="checks"><label><input id="hAccessible" type="checkbox"> Barrierefrei</label><label><input id="hElevator" type="checkbox"> Aufzug vorhanden</label><label><input id="hStepFree" type="checkbox"> Stufenloser Zugang</label></div>
+      <button class="btn dark" id="hSubmit" type="submit">Wohnung speichern</button>
+    </form>
+    <div class="list-head"><b>Alle Wohnungen</b><span id="homeCount">0 Einträge</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Wohnung</th><th>Warmmiete</th><th>Zimmer</th><th>Fläche</th><th>Barrierefrei</th><th>Aufzug</th><th></th></tr></thead><tbody id="homeRows"></tbody></table></div>
+  </section>
+
+  <section class="panel" id="results">
+    <div class="section-head"><div><p class="eyebrow">RESULTS</p><h2>Matching-Ergebnis</h2><p class="section-sub">Die Zuordnung basiert auf den aktuell gespeicherten Daten.</p></div><div class="result-actions"><button class="btn outline" id="exportBtn">↓ CSV exportieren</button><button class="btn primary" id="runBtn2">Neu berechnen</button></div></div>
+    <div id="resultNotice" class="notice">Noch kein Matching berechnet.</div>
+    <div class="table-wrap"><table><thead><tr><th>Wohnung</th><th>Bewerber</th><th>Warmmiete</th><th>Zimmer</th><th>Transparenz-Score*</th></tr></thead><tbody id="resultRows"></tbody></table></div>
+    <div class="result-bottom"><div class="card"><h3>Nicht vermittelt</h3><div id="unmatchedList" class="empty">Noch keine Berechnung.</div></div><div class="card"><h3>Freie Wohnungen</h3><div id="vacantList" class="empty">Noch keine Berechnung.</div></div></div>
+  </section>
+
+  <footer><span>WOHNRAUM · DEMO-VERSION</span><span>* Der Fit-Score ist ein vereinfachter, erklärbarer Demo-Indikator – keine automatische Vergabeentscheidung.</span></footer>
+</main>
+<div id="toast" class="toast"></div>
+<script src="/static/app.js"></script>
+</body></html>
